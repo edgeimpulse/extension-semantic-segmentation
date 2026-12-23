@@ -1,0 +1,5 @@
+name: Segmentation Viewer
+icon: 🧭
+description: "Live semantic segmentation: the camera image next to the predicted mask, any classes"
+bricks:
+  - arduino:web_ui

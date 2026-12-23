@@ -1,0 +1,28 @@
+{
+  "name": "semantic-segmentation-labeler-ei-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Edge Impulse Studio extension: label semantic segmentation masks with your own classes and import CVAT/COCO/PNG masks, stored as run-boxes a custom learning block can decode.",
+  "license": "BSD-3-Clause-Clear",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "serve": "node server.js",
+    "dev": "node scripts/build.mjs --watch --serve",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "update-studio-api": "node scripts/update-studio-api.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

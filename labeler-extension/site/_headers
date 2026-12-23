@@ -1,0 +1,10 @@
+# Cloudflare Workers static assets: response headers for every path.
+# Read at deploy time and not served.
+#
+# frame-ancestors only works as an HTTP response header, never in a <meta> tag.
+# Name the specific Studio origin. Add a staging or internal Studio origin on
+# the same line only while you are testing against it.
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://studio.edgeimpulse.com
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff

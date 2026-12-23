@@ -1,0 +1,120 @@
+{
+    "version": 1,
+    "type": "machine-learning",
+    "info": {
+        "name": "Semantic segmentation",
+        "description": "Semantic segmentation with any classes. Decodes the run-box labels written by the Segmentation Labeler extension (the classes are the project's labels plus the background) and trains a MobileNetV2 + LR-ASPP network with a FOMO-compatible output, so it deploys like FOMO.",
+        "operatesOn": "object_detection",
+        "objectDetectionLastLayer": "fomo",
+        "imageInputScaling": "0..1",
+        "indRequiresGpu": false,
+        "repositoryUrl": "https://github.com/mpous/semantic-segmentation-custom-learning-block"
+    },
+    "parameters": [
+        {
+            "name": "Number of training cycles",
+            "value": "60",
+            "type": "int",
+            "help": "Epochs. With a few hundred images, 60-100 is a good range.",
+            "param": "epochs"
+        },
+        {
+            "name": "Learning rate",
+            "value": "0.001",
+            "type": "float",
+            "help": "Initial Adam learning rate; decays with a cosine schedule.",
+            "param": "learning-rate"
+        },
+        {
+            "name": "Batch size",
+            "value": "16",
+            "type": "int",
+            "param": "batch-size"
+        },
+        {
+            "name": "Backbone width",
+            "value": "0.35",
+            "type": "select",
+            "valid": [
+                "0.35",
+                "0.5",
+                "0.75",
+                "1.0"
+            ],
+            "help": "MobileNetV2 width multiplier. 0.35 is the fastest on the Arduino UNO Q CPU.",
+            "param": "backbone-width"
+        },
+        {
+            "name": "Class threshold per cell",
+            "value": "0.25",
+            "type": "float",
+            "help": "An output cell is trained as a class if at least this share of its labeled area has that class (the largest one wins), otherwise as background. Lower keeps small objects.",
+            "param": "class-threshold"
+        },
+        {
+            "name": "Foreground loss weight",
+            "value": "2.0",
+            "type": "float",
+            "help": "Extra weight on cells of any class but the background: objects cover far fewer cells, and missing one costs more than a false alarm.",
+            "param": "foreground-weight"
+        },
+        {
+            "name": "Data augmentation",
+            "value": true,
+            "type": "boolean",
+            "help": "Horizontal flips, zoom crops, lighting and noise. No vertical flips or rotation.",
+            "param": "augmentation"
+        },
+        {
+            "name": "Output resolution",
+            "value": "8",
+            "type": "select",
+            "valid": [
+                {
+                    "label": "1/8 of the input (FOMO, deployable)",
+                    "value": "8"
+                },
+                {
+                    "label": "1/4 of the input (experimental)",
+                    "value": "4"
+                }
+            ],
+            "help": "1/8 matches FOMO and deploys through Edge Impulse. 1/4 is finer but not verified with Edge Impulse deployment.",
+            "param": "output-stride",
+            "section": "advanced"
+        },
+        {
+            "name": "Background class name",
+            "value": "background",
+            "type": "string",
+            "help": "The extension's default class (Classes tab). It has no boxes, so Studio doesn't list it; this only names output channel 0.",
+            "param": "background-name",
+            "section": "advanced"
+        },
+        {
+            "name": "Ignore label",
+            "value": "ignore",
+            "type": "string",
+            "optional": true,
+            "help": "Cells mostly labeled with this are left out of training. Leave blank if the extension has no ignore class.",
+            "param": "ignore-label",
+            "section": "advanced"
+        },
+        {
+            "name": "Label grid columns",
+            "value": "160",
+            "type": "int",
+            "help": "Must match the extension's label grid (Classes tab \u2192 Learning block settings).",
+            "param": "grid-cols",
+            "section": "advanced"
+        },
+        {
+            "name": "Label grid rows",
+            "value": "120",
+            "type": "int",
+            "help": "Must match the extension's label grid (Classes tab \u2192 Learning block settings).",
+            "param": "grid-rows",
+            "section": "advanced"
+        }
+    ]
+}

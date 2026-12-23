@@ -1,0 +1,20 @@
+.DS_Store
+*.log
+.env
+
+# labeler-extension
+node_modules/
+site/dist/
+.wrangler/
+.cloudflare/
+
+# learning-block
+.venv/
+__pycache__/
+.pytest_cache/
+ei-block-data/
+data/
+out/
+
+# edge-impulse-blocks init (organization and block IDs)
+.ei-block-config

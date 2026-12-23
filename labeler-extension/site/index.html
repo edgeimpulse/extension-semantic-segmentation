@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+  Segmentation Labeler: Edge Impulse Studio extension.
+  Served by ../server.js (sets the frame-ancestors header). Registered with
+  authMethod api_key_via_postmessage: Studio loads it with apiKey=__POSTMESSAGE__
+  and hands over the key via postMessage (src/main.ts).
+-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Segmentation Labeler - Edge Impulse</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="/public/assets/argon-dashboard.css">
+    <link rel="stylesheet" href="/public/assets/fontawesome-free-5.15.4-web/css/all.min.css">
+    <link rel="stylesheet" href="/public/assets/component.css">
+    <link rel="stylesheet" href="/public/assets/mobileclient.css">
+    <link rel="stylesheet" href="/public/assets/ei-tokens.css">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="icon" href="/public/assets/favicon-color/favicon-32.png" sizes="32x32">
+</head>
+
+<body>
+    <div class="container-fluid ei-page">
+        <div class="row">
+            <div class="col">
+
+                <!-- Connection screen: only when opened outside Studio. -->
+                <div class="card shadow mx-auto" id="configure" style="display:none;max-width:560px">
+                    <div class="card-header">
+                        <h3 class="mb-0 ei-title">
+                            Segmentation Labeler
+                            <span class="badge badge-primary ml-2">EDGE IMPULSE</span>
+                        </h3>
+                        <p class="text-sm text-muted mb-0 mt-2">
+                            Define your classes, label segmentation masks and import CVAT, COCO or PNG masks for a segmentation learning block.
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-control-label" for="apiKey">Project API key</label>
+                        <input class="form-control form-control-sm" id="apiKey" type="password" placeholder="ei_…"
+                            autocomplete="off">
+                        <div class="invalid-feedback" data-binding-for="apiKey">Enter a key that starts with ei_</div>
+                        <p class="text-sm text-muted mt-2 mb-0">
+                            Find it in Studio under <strong>Dashboard &rarr; Keys</strong>. Use an admin key: the
+                            extension uploads data and edits labels. Outside Studio, shared state is not available,
+                            so exact masks and class settings are not saved (labels still are).
+                        </p>
+
+                        <a class="text-sm d-inline-block mt-3" id="advanced-toggle" data-toggle="collapse"
+                            href="#advanced" role="button" aria-expanded="false" aria-controls="advanced">
+                            <i class="fas fa-cog mr-1"></i> Advanced
+                        </a>
+                        <div class="collapse mt-3" id="advanced">
+                            <div id="studioHost-field">
+                                <label class="form-control-label" for="studioHost">
+                                    Studio host
+                                    <i class="fas fa-question-circle text-light ml-1" data-toggle="tooltip"
+                                        title="Leave blank for studio.edgeimpulse.com."></i>
+                                </label>
+                                <input class="form-control form-control-sm" id="studioHost" type="url"
+                                    placeholder="https://studio.edgeimpulse.com" autocomplete="off">
+                                <div class="invalid-feedback" data-binding-for="studioHost">Enter an https:// URL</div>
+                            </div>
+                            <div class="mt-3" id="ingestionHost-field">
+                                <label class="form-control-label" for="ingestionHost">
+                                    Ingestion host
+                                    <i class="fas fa-question-circle text-light ml-1" data-toggle="tooltip"
+                                        title="Leave blank for ingestion.edgeimpulse.com."></i>
+                                </label>
+                                <input class="form-control form-control-sm" id="ingestionHost" type="url"
+                                    placeholder="https://ingestion.edgeimpulse.com" autocomplete="off">
+                                <div class="invalid-feedback" data-binding-for="ingestionHost">Enter an https:// URL</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer py-4 text-right">
+                        <button class="btn btn-primary btn-sm" id="connect">Connect</button>
+                    </div>
+                </div>
+
+                <!-- The extension itself. -->
+                <div id="app" style="display:none">
+                    <ul class="nav nav-pills ei-tabs" role="tablist" id="tabs" style="display:none">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tab-overview" role="tab">
+                                <i class="fas fa-chart-pie mr-1"></i> Overview
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tab-classes" role="tab" id="tab-classes-link">
+                                <i class="fas fa-tags mr-1"></i> Classes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tab-upload" role="tab">
+                                <i class="fas fa-upload mr-1"></i> Upload &amp; import
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tab-label" role="tab" id="tab-label-link">
+                                <i class="fas fa-paint-brush mr-1"></i> Label
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Shown until connected, and for errors that stop the whole extension. -->
+                    <div class="card shadow" id="boot-card">
+                        <div class="card-body" id="boot">
+                            <div class="text-center py-6">
+                                <i class="fas fa-spinner spin-animation mr-1"></i> Connecting…
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="panes" style="display:none">
+                        <div class="tab-pane fade show active" id="tab-overview" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-classes" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-upload" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-label" role="tabpanel"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/assets/js/plugins/jquery/dist/jquery.min.js"></script>
+    <script src="/public/assets/js/plugins/bootstrap/dist/js/bootstrap.bundle.js"></script>
+    <script src="/public/assets/studio-api/edge-impulse-api.js"></script>
+    <script src="/dist/app.js"></script>
+</body>
+
+</html>

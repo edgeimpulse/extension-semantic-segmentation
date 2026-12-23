@@ -1,0 +1,138 @@
+/* Segmentation Labeler: styles on top of Argon + ei-tokens.css. */
+
+body {
+  background: var(--ei-bg, #f8f9fe);
+}
+
+/* ---- Overview metrics ---------------------------------------------- */
+
+.ei-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+
+.ei-metric {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ei-metric > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.ei-metric-badge {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.ei-metric-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ei-gray-dark, #32325d);
+}
+
+.ei-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ei-gray, #8898aa);
+}
+
+/* ---- Small bits -------------------------------------------------------- */
+
+.ei-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.ei-color {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ei-light-2, #ced4da);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.ei-kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 0.7rem;
+  line-height: 16px;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+.ei-range {
+  width: 140px;
+  vertical-align: middle;
+}
+
+/* ---- Label tab ------------------------------------------------------- */
+
+.ei-queue {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ei-queue .list-group-item.active .badge {
+  background: #fff;
+  color: var(--ei-primary, #5e72e4);
+}
+
+.ei-editor-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.ei-editor-stage {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ei-editor-layer {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ei-editor-overlay,
+.ei-editor-ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+}
+
+.ei-editor-overlay {
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.ei-editor-ui {
+  cursor: none;
+  touch-action: none;
+}
