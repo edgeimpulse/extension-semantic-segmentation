@@ -5,7 +5,7 @@
 A robot that only knows "there's a chair somewhere ahead" still bumps into the chair. To drive around it,
 the robot needs to know which parts of the image are floor it can drive on, pixel by pixel. That's
 semantic segmentation, and this repository builds it end to end: label masks in Edge Impulse Studio, train
-a 251 KB model, and run it on an [Arduino UNO Q](https://docs.edgeimpulse.com/hardware/boards/arduino-uno-q)
+a tiny semantic segmentation model, and run it on an [Arduino UNO Q](https://docs.edgeimpulse.com/hardware/boards/arduino-uno-q)
 with a USB camera.
 
 | Component | What it is | Folder |
@@ -24,7 +24,7 @@ with a USB camera.
  └──────────────────────┘                   └──────────────────────┘                └──────────────────────┘
 ```
 
-With 39 labeled hallway images, the int8 model reached a mean IoU of 97.1% on its validation set and
+In the demo project with 39 labeled hallway images, the int8 model reached a mean IoU of 97.1% on its validation set and
 predicted only 1.2% of obstacle cells as floor. Those are 8 validation images from the same rooms as the
 training images, so treat them as a sign that the pipeline works, not as a measure of how it does in a new room.
 
@@ -56,8 +56,8 @@ templates for street scenes and basketball, and takes any list of 2 to 32 classe
 
 Studio has no built-in segmentation learning block or mask labeling tool. Three pieces make it possible:
 
-1. **Studio extensions.** An extension is a web app that runs inside Studio with access to your project.
-   The Segmentation Labeler adds a paint-style mask editor next to your data, plus importers for masks made
+1. **Studio extensions.** An [Edge Impulse extension](https://docs.edgeimpulse.com/studio/extensions) is a web app that runs inside Studio with access to your project.
+   The Segmentation Labeler extension adds a paint-style mask editor next to your data, plus importers for masks made
    in CVAT, COCO or as PNG files.
 2. **Custom learning blocks.** A
    [custom learning block](https://docs.edgeimpulse.com/studio/organizations/custom-blocks/custom-learning-blocks)
@@ -83,12 +83,7 @@ with the same rule, so the mask arrives intact. This is why the project uses the
 labeling method, even though no one draws a box by hand. The classes are the project's labels, read at
 training time, so adding or renaming a class in the extension needs no change to the block, only a retrain.
 
-## Screenshots
-
-The labeler screenshots show the extension running against a mocked Studio API, with real hallway frames
-and masks taken from the trained model.
-
-**Overview.** Labeling progress, the class list and every sample with its status.
+Labeling progress, the class list and every sample with its status.
 
 ![Overview tab: progress metrics, class list and the sample table](docs/images/labeler-overview.png)
 
@@ -115,16 +110,15 @@ square per output cell.
 
 ## What you'll need
 
-- An Edge Impulse **Enterprise** organization: custom learning blocks and organization extensions need it.
-- An Arduino UNO Q and a USB camera.
+- An [Edge Impulse](https://edgeimp.com/5min) organization: custom learning blocks and organization extensions need it.
+- An Arduino UNO Q and a USB camera, or a similar device that can run in a robot (e.g. ESP32, Arduino VENTUNO Q, Raspberry Pi, NVIDIA Jetson, among others).
 - On your computer: [Node.js](https://nodejs.org/) 22 or newer, [Docker](https://www.docker.com/),
   Python 3.11 and the [Edge Impulse CLI](https://docs.edgeimpulse.com/tools/clis/edge-impulse-cli)
   (`npm install -g edge-impulse-cli`).
-- 40 or more photos from the robot's camera height. 40 is enough to see it work. Plan on 100 to 200 photos
-  from different rooms and lighting for a robot you trust.
+- Aroun 100 to 200 photos from different spaces and lighting for a robot to navigate around.
 
 ```bash
-git clone https://github.com/mpous/extension-semantic-segmentation.git
+git clone https://github.com/edgeimpulse/extension-semantic-segmentation.git
 cd extension-semantic-segmentation
 ```
 
@@ -297,12 +291,5 @@ If you change how masks are encoded, regenerate that file and run both test suit
 - The block can't read the extension's grid or default class: keep its advanced parameters in sync with the
   Classes tab.
 - Squash resize only, and input sizes that are multiples of 16.
-- See also the extension's [known limitations](labeler-extension/README.md#known-limitations-and-things-to-verify)
-  and the block's [limitations](learning-block/README.md#limitations).
 
-## License
 
-- `learning-block/`: BSD 3-Clause, see [`learning-block/LICENSE`](learning-block/LICENSE).
-- `labeler-extension/`: BSD-3-Clause-Clear (declared in `package.json`). The Argon, Font Awesome and Open
-  Sans assets in `site/public/` carry their own licenses.
-- `unoq-app/`: no license declared yet.
